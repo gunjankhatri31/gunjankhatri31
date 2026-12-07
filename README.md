@@ -48,33 +48,38 @@ me = {
 ## 🔬 featured project: SkinScan
 
 <p>
-  <img src="https://img.shields.io/badge/status-in_progress-E5EE4E?style=for-the-badge&labelColor=0A0A0A" alt="Status: in progress" />
+  <a href="https://skinscan-mu.vercel.app"><img src="https://img.shields.io/badge/live_demo-A21517?style=for-the-badge" alt="Live demo" /></a>
+  <a href="https://skinscan-wm5g.onrender.com/docs"><img src="https://img.shields.io/badge/API_docs-A21517?style=for-the-badge" alt="API documentation" /></a>
+  <a href="https://github.com/gunjankhatri31/skinscan"><img src="https://img.shields.io/badge/source_code-A21517?style=for-the-badge" alt="Source code" /></a>
 </p>
 
-> SkinScan is a deep learning project that classifies dermatoscopic images of pigmented skin lesions. A transfer learning model based on EfficientNet-B0 is trained on the HAM10000 dataset, served through a FastAPI backend, and presented in a React and TypeScript web app. Users upload a lesion image and receive a predicted diagnosis, class confidence scores, and a Grad-CAM heatmap showing which image regions influenced the prediction.
+<p>
+  <img src="https://img.shields.io/badge/status-completed-E5EE4E?style=for-the-badge&labelColor=0A0A0A" alt="Status: completed" />
+</p>
 
-The project covers the full machine learning lifecycle: data preparation, model training, quantitative evaluation on a held-out test set, automated testing, and public deployment. It is an educational and research prototype.
+> SkinScan is a research prototype that estimates the probability that a pigmented skin lesion is melanoma. An EfficientNet-B0 classifier, trained on the HAM10000 dataset, is exported to ONNX and served through a FastAPI API. A React and TypeScript web app lets users upload a dermatoscopic image and see the melanoma probability, a flag at two decision thresholds, and a Grad-CAM heatmap.
+
+The project covers the full machine learning lifecycle: lesion-level data splitting, model training, threshold selection on validation data, evaluation on a held-out test set, API tests, and public deployment. It is a research and educational prototype. It is not a medical device and must not be used for diagnosis or treatment decisions.
 
 ```mermaid
 flowchart LR
     A[HAM10000<br/>10,015 images] --> B[Lesion-level<br/>train / val / test split]
-    B --> C[EfficientNet-B0<br/>transfer learning]
-    C --> D[FastAPI<br/>/predict]
-    D --> E[React + TypeScript<br/>web app]
-    C --> F[Grad-CAM<br/>heatmap]
-    F --> E
+    B --> C[EfficientNet-B0<br/>PyTorch training]
+    C --> D[ONNX export<br/>+ Grad-CAM output]
+    D --> E[FastAPI + ONNX Runtime<br/>/predict]
+    E --> F[React + TypeScript<br/>web app]
     classDef dark fill:#0A0A0A,stroke:#A21517,color:#FFFFFF
     class A,B,C,D,E,F dark
 ```
 
 ### 🎯 main objective
 
-The primary objective is to build and rigorously evaluate a classifier that distinguishes melanoma from other pigmented lesions, with an extension to the full seven-class task if time permits. Because melanoma is the most dangerous of these diagnoses, sensitivity for that class gets particular attention in evaluation.
+The goal was to build and rigorously evaluate a classifier that distinguishes melanoma from all other lesion types in HAM10000. Melanoma is the most dangerous of these diagnoses, so sensitivity for that class gets particular attention in evaluation.
 
-- **Handle class imbalance.** Train with class-weighted loss and report macro-F1 and per-class recall, not accuracy alone.
-- **Prevent data leakage.** Split the dataset by lesion identity rather than by image.
-- **Stay interpretable.** Provide Grad-CAM visualizations for each prediction.
-- **Ship a complete system.** Deliver a working full-stack app that covers data preparation through deployment.
+- **Handle class imbalance.** Train with class-weighted loss and report macro-F1 and melanoma sensitivity, not accuracy alone. On the test set, labelling every image benign would score 88.6% accuracy.
+- **Prevent data leakage.** Split by lesion rather than by image, so all images of a lesion fall in the same split.
+- **Stay interpretable.** Provide a Grad-CAM overlay for each prediction, and check where those overlays actually fall on melanomas.
+- **Ship a complete system.** Deliver a working full-stack app, from data preparation through public deployment.
 
 ### 🗂️ dataset
 
@@ -101,11 +106,11 @@ The primary objective is to build and rigorously evaluate a classifier that dist
 - **Vascular lesions** (`vasc`): 142
 - **Dermatofibroma** (`df`): 115
 
-Melanocytic nevi make up about two-thirds of all images, so the dataset is strongly imbalanced. Training uses class-weighted loss, and evaluation uses macro-averaged metrics.
+Melanocytic nevi make up about two-thirds of all images, so the dataset is strongly imbalanced. The project uses a binary task: melanoma versus all other categories.
 
 </details>
 
-**Data handling:** the dataset contains multiple images of the same lesion, so train, validation, and test splits are made by lesion ID. Demographic and skin-tone diversity is limited, which constrains how far the results can be generalized. An optional extension adds ISIC 2019 images after removing duplicates already in HAM10000.
+**Data handling:** the dataset contains multiple images of the same lesion, so splits are assigned by lesion and stratified by diagnosis (seed 42). Train, validation, and test sets contain 5,230, 1,120, and 1,120 lesions respectively. Demographic and skin-tone diversity is limited, which constrains how far the results can be generalized.
 
 **Citation:**
 
@@ -117,28 +122,48 @@ Melanocytic nevi make up about two-thirds of all images, so the dataset is stron
 <summary><b>full breakdown</b></summary>
 
 - **Language:** Python
-- **Deep learning:** PyTorch and torchvision for EfficientNet-B0 transfer learning
-- **Explainability:** pytorch-grad-cam for Grad-CAM heatmaps
+- **Deep learning:** PyTorch and torchvision for EfficientNet-B0 transfer learning, trained on a Kaggle T4 GPU
+- **Model serving:** ONNX export with a parity check against the PyTorch model; ONNX Runtime for inference, so the API does not need PyTorch
+- **Explainability:** Grad-CAM heatmaps from the final convolutional block
 - **Data processing:** pandas, NumPy, Pillow
 - **Evaluation:** scikit-learn for macro-F1, ROC-AUC, and confusion matrices
 - **Backend:** FastAPI and Uvicorn, serving the `/predict` endpoint
 - **Frontend:** React, TypeScript, Vite, and Tailwind CSS
 - **Testing:** pytest for model and API; Vitest with React Testing Library for components
-- **Deployment:** Docker; Render or Hugging Face Spaces for the API; Vercel or Netlify for the frontend
+- **Deployment:** Render (API, free tier) and Vercel (web interface)
 - **Development:** Windows, PowerShell, VS Code, Kaggle CLI, Git, and GitHub
 
 </details>
 
 ### 📍 current status
 
-The dataset archive (about 5.2 GB) is downloading through the Kaggle CLI. Next steps: extract the archive, verify that the metadata contains 10,015 records, build the lesion-level train, validation, and test split, and train a baseline model on HAM10000 alone.
+Completed. Model training, threshold analysis, the FastAPI service, the web interface, and public deployment are all done. Open items are a review of Grad-CAM localization across a random sample of melanomas, and evaluation on an independent dataset.
 
 ### 📊 results
 
-Results will be posted here after evaluation on the held-out test set, including melanoma recall, macro-F1, and the confusion matrix.
+Evaluated on the held-out test set: 1,503 images from 1,120 lesions, including 172 melanomas.
 
-<p><sub>Educational and research prototype. Not intended for clinical use. HAM10000 is licensed under CC BY-NC-SA 4.0.</sub></p>
+| Threshold | Melanoma sensitivity | Melanoma precision | Benign lesions flagged | Macro-F1 |
+|---|---|---|---|---|
+| 0.50 (default) | 65.7% (113 of 172) | 47.5% (113 of 238) | 9.4% (125 of 1,331) | 0.740 |
+| 0.23 (screening) | 87.2% (150 of 172) | 33.6% (150 of 447) | 22.3% (297 of 1,331) | 0.676 |
+
+The screening threshold was chosen on the validation set before the test set was scored. The rule was the highest threshold whose validation melanoma sensitivity is at least 0.85. That target is a project choice, not a clinical standard. The 95% confidence interval for sensitivity at 0.23 is roughly 81% to 91%.
+
+<details>
+<summary><b>limitations</b></summary>
+
+- At 0.23, about one in eight melanomas is missed, and about two in three melanoma flags are false alarms. Any screening use would need clinician review of every flag.
+- The test set has only 172 melanomas, and results come from one data split and one training run. Variation across seeds has not been measured.
+- Grad-CAM at 7 × 7 gives coarse localization. In three of five melanoma examples checked, the strongest response lay off the main lesion.
+- HAM10000 has limited skin-tone and demographic diversity. The model has not been tested on other populations, imaging devices, or clinical settings, and it has not been evaluated on an independent dataset.
+
+</details>
+
+Full training history, metrics, and the threshold sweep are in the repo under `results/`.
+
+<p><sub>Educational and research prototype. Not a medical device and not intended for clinical use. HAM10000 is licensed under CC BY-NC-SA 4.0.</sub></p>
 
 <p>
-  <a href="https://github.com/gunjankhatri31/SKINSCAN_REPO"><img src="https://img.shields.io/badge/view_the_repo-A21517?style=for-the-badge" alt="View the repo" /></a>
+  <a href="https://github.com/gunjankhatri31/skinscan"><img src="https://img.shields.io/badge/view_the_repo-A21517?style=for-the-badge" alt="View the repo" /></a>
 </p>
