@@ -4,8 +4,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/YOUR_LINKEDIN"><img src="https://img.shields.io/badge/LinkedIn-A21517?style=for-the-badge" alt="LinkedIn" /></a>
-  <a href="mailto:YOUR_EMAIL"><img src="https://img.shields.io/badge/Email-A21517?style=for-the-badge" alt="Email" /></a>
+  <a href="https://www.linkedin.com/in/gunjan-khatri-29251b372"><img src="https://img.shields.io/badge/LinkedIn-A21517?style=for-the-badge" alt="LinkedIn" /></a>
+  <a href="mailto:gunjan2020khatri@gmail.com"><img src="https://img.shields.io/badge/Email-A21517?style=for-the-badge" alt="Email" /></a>
 </p>
 
 <p align="center">
@@ -22,28 +22,62 @@ me = {
     "based":    "Navi Mumbai, India",
     "studying": "BTech in Computer Engineering, Ramrao Adik Institute of Technology, DY Patil University",
     "focus":    ["computer vision", "NLP"],
-    "learning": "WHAT YOU ARE LEARNING NOW",
+    "learning": "building a matching engine from scratch",
 }
 ```
 
 <details>
 <summary><b>🌱 how I got here. click for the short version</b></summary>
-<br />
-<table>
-  <tr><td><b>YEAR</b></td><td>started learning Python</td></tr>
-  <tr><td><b>YEAR</b></td><td>built my first ML model</td></tr>
-  <tr><td><b>YEAR</b></td><td>started BTech in Computer Engineering at RAIT</td></tr>
-</table>
+
+- started learning Python
+- built my first ML model
+- started BTech in Computer Engineering at RAIT
+
 </details>
 
 ## 🎓 education & experience
 
 <table>
   <tr>
-    <td width="36%" valign="top"><b>BTech, Computer Engineering</b><br /><sub>Ramrao Adik Institute of Technology, DY Patil University · YEAR to YEAR</sub></td>
-    <td valign="top">Currently in my 4th semester. Add relevant coursework or your CGPA if you want.</td>
+    <td width="36%" valign="top"><b>BTech, Computer Engineering</b><br /><sub>Ramrao Adik Institute of Technology, DY Patil University · Navi Mumbai</sub></td>
+    <td valign="top">Currently in my 4th semester.</td>
   </tr>
 </table>
+
+## ⚡ featured project: matchsim
+
+<p>
+  <a href="https://matchsim-zeta.vercel.app"><img src="https://img.shields.io/badge/live_demo-A21517?style=for-the-badge" alt="Live demo" /></a>
+  <a href="https://matchsim-api.onrender.com/docs"><img src="https://img.shields.io/badge/API_docs-A21517?style=for-the-badge" alt="API documentation" /></a>
+  <a href="https://github.com/gunjankhatri31/matchsim"><img src="https://img.shields.io/badge/source_code-A21517?style=for-the-badge" alt="Source code" /></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/status-v1_complete-E5EE4E?style=for-the-badge&labelColor=0A0A0A" alt="Status: v1 complete" />
+</p>
+
+> matchsim is a stock exchange matching engine simulator. Orders are matched by price and then by arrival time, and every change is pushed to connected browsers in real time.
+
+The engine is written in Python and tested with 20 automated tests, including randomized checks that the order book never crosses and that quantity is conserved. A FastAPI server exposes it over HTTP and WebSockets, and a React and TypeScript interface lets users place orders, cancel them, and watch the book and trade tape update live.
+
+Matching logic runs at 568,746 orders/sec on one core. That figure measures the engine alone, without HTTP or WebSocket overhead.
+
+### 🎯 highlights
+
+- **Price-time priority.** Better prices fill first, and orders at the same price fill in arrival order.
+- **Correctness tests.** 15 engine tests and 5 API tests, including a randomized test over 2,000 orders.
+- **Real-time updates.** The WebSocket feed sends a full snapshot on connect, then a live update after every order or cancellation.
+- **Deployed.** The API runs on Render and the interface runs on Vercel.
+
+### ⚠️ limitations
+
+- Orders are stored in memory, so the book resets when the server restarts or sleeps.
+- There is no authentication, so anyone can cancel any order.
+- It is a simulator, not a real exchange.
+
+<p>
+  <a href="https://github.com/gunjankhatri31/matchsim"><img src="https://img.shields.io/badge/view_the_repo-A21517?style=for-the-badge" alt="View the repo" /></a>
+</p>
 
 ## 🔬 featured project: SkinScan
 
